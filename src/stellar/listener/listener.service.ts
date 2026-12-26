@@ -26,6 +26,10 @@ import { prisma } from '../../config/prisma.js';
 import { InvoiceStatus } from '../../types/index.js';
 import { formatStellarAmount } from '../../utils/amount.util.js';
 import { logger } from '../../utils/logger.util.js';
+import {
+  recordListenerReconnect,
+  recordPaymentProcessed,
+} from '../../utils/metrics.util.js';
 import { getChainReader } from '../chainReader/index.js';
 import { IChainReader, NormalizedChainPayment } from '../chainReader/chainReader.interface.js';
 import { evaluatePayment } from '../matcher/matcher.service.js';
@@ -183,6 +187,7 @@ export async function processIncomingPayment(
   );
   if (alreadyProcessed) {
     await advanceStreamCursor(streamName, payment.pagingToken, client);
+    recordPaymentProcessed('DUPLICATE');
     return { status: 'duplicate', skipped: true };
   }
 
@@ -224,6 +229,8 @@ export async function processIncomingPayment(
 
       await advanceStreamCursor(streamName, payment.pagingToken, tx);
 
+      recordPaymentProcessed(evaluation.matchResult);
+
       logger.info(
         {
           txHash: payment.txHash,
@@ -245,6 +252,7 @@ export async function processIncomingPayment(
         'Duplicate payment insertion (P2002) caught safely; skipping',
       );
       await advanceStreamCursor(streamName, payment.pagingToken, client);
+      recordPaymentProcessed('DUPLICATE');
       return { status: 'duplicate', skipped: true };
     }
     throw error;
@@ -381,6 +389,7 @@ export class StellarPaymentListener {
     this.reconnectAttempts += 1;
     this.status = 'reconnecting';
     this.lastError = error.message;
+    recordListenerReconnect();
 
     const delayMs = computeBackoffDelay(
       this.reconnectAttempts,
