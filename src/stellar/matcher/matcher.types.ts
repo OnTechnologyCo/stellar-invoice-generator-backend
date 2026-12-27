@@ -18,6 +18,7 @@
  */
 
 import { InvoiceStatus, PaymentMatchResult } from '../../types/index.js';
+import { PathPaymentSourceMetadata } from '../chainReader/chainReader.interface.js';
 
 export interface MatcherInvoiceCandidate {
   id: string;
@@ -39,6 +40,11 @@ export interface MatcherPaymentInput {
   assetIssuer?: string | null;
   memoReceived?: string | null;
   timestamp: Date;
+  /** Optional source asset audit metadata when settled via a Stellar path payment. */
+  sourceAssetCode?: string | null;
+  sourceAssetIssuer?: string | null;
+  sourceAmount?: string | null;
+  pathPayment?: PathPaymentSourceMetadata;
 }
 
 export interface MatcherEvaluationResult {

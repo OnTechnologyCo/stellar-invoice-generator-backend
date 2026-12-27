@@ -54,6 +54,36 @@ export function computePaymentBalances(
 }
 
 /**
+ * Builds a concise audit suffix when the payment originated from a Stellar path payment
+ * (e.g. customer paid XLM and merchant settled in USDC). Returns empty string for regular payments.
+ */
+function formatPathPaymentAuditSuffix(payment: MatcherPaymentInput): string {
+  const sourceCode = (
+    payment.pathPayment?.sourceAssetCode ??
+    payment.sourceAssetCode ??
+    ''
+  )
+    .trim()
+    .toUpperCase();
+  const sourceAmount = payment.pathPayment?.sourceAmount ?? payment.sourceAmount ?? null;
+  const opType = payment.pathPayment?.operationType;
+
+  if (!sourceCode && !opType) {
+    return '';
+  }
+
+  const destCode = payment.assetCode.trim().toUpperCase();
+  const sourceSummary = sourceCode
+    ? sourceAmount
+      ? `${sourceAmount} ${sourceCode}`
+      : sourceCode
+    : 'source asset';
+  const opLabel = opType ?? 'path_payment';
+
+  return ` [via ${opLabel}: ${sourceSummary} -> ${payment.amount} ${destCode}]`;
+}
+
+/**
  * Pure payment evaluation engine.
  * Evaluates incoming payment against a candidate invoice without side effects.
  */
@@ -61,6 +91,8 @@ export function evaluatePayment(
   invoice: MatcherInvoiceCandidate | null,
   payment: MatcherPaymentInput,
 ): MatcherEvaluationResult {
+  const pathAuditSuffix = formatPathPaymentAuditSuffix(payment);
+
   // Rule 1 (Step 64): Missing or empty memo yields NO_MEMO
   const normalizedMemo = payment.memoReceived?.trim() ?? '';
   if (normalizedMemo === '') {
@@ -123,7 +155,7 @@ export function evaluatePayment(
       newInvoiceStatus: 'CANCELLED',
       isTerminalMatch: true,
       requiresManualReview: true,
-      notes: `Payment received for CANCELLED invoice ${invoice.reference}; merchant review is required to decide whether to refund it.`,
+      notes: `Payment received for CANCELLED invoice ${invoice.reference}; merchant review is required to decide whether to refund it.${pathAuditSuffix}`,
     };
   }
 
@@ -143,7 +175,7 @@ export function evaluatePayment(
       paidDate: payment.timestamp,
       isTerminalMatch: true,
       requiresManualReview: isExpiredInvoice,
-      notes: `${expiredNotePrefix}Exact payment matched invoice ${invoice.reference}; marked PAID.`,
+      notes: `${expiredNotePrefix}Exact payment matched invoice ${invoice.reference}; marked PAID.${pathAuditSuffix}`,
     };
   }
 
@@ -159,7 +191,7 @@ export function evaluatePayment(
       paidDate: null,
       isTerminalMatch: false,
       requiresManualReview: isExpiredInvoice,
-      notes: `${expiredNotePrefix}Partial payment credited to ${invoice.reference}; ${newRemaining} ${invoiceAssetCode} remaining.`,
+      notes: `${expiredNotePrefix}Partial payment credited to ${invoice.reference}; ${newRemaining} ${invoiceAssetCode} remaining.${pathAuditSuffix}`,
     };
   }
 
@@ -174,6 +206,6 @@ export function evaluatePayment(
     paidDate: payment.timestamp,
     isTerminalMatch: true,
     requiresManualReview: true,
-    notes: `${expiredNotePrefix}Overpayment on ${invoice.reference}: exceeded remaining balance by ${excessAmount} ${invoiceAssetCode}.`,
+    notes: `${expiredNotePrefix}Overpayment on ${invoice.reference}: exceeded remaining balance by ${excessAmount} ${invoiceAssetCode}.${pathAuditSuffix}`,
   };
 }

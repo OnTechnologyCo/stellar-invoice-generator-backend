@@ -128,6 +128,16 @@ export async function evaluateIncomingPayment(
     assetIssuer: payment.assetIssuer ?? null,
     memoReceived: payment.memo ?? null,
     timestamp: payment.timestamp,
+    ...(payment.sourceAssetCode !== undefined
+      ? { sourceAssetCode: payment.sourceAssetCode }
+      : {}),
+    ...(payment.sourceAssetIssuer !== undefined
+      ? { sourceAssetIssuer: payment.sourceAssetIssuer }
+      : {}),
+    ...(payment.sourceAmount !== undefined
+      ? { sourceAmount: payment.sourceAmount }
+      : {}),
+    ...(payment.pathPayment ? { pathPayment: payment.pathPayment } : {}),
   };
 
   return evaluatePayment(candidate, matcherInput);
@@ -231,6 +241,7 @@ export async function processIncomingPayment(
           matchResult: evaluation.matchResult,
           invoiceId: evaluation.invoiceId,
           newStatus: evaluation.newInvoiceStatus,
+          ...(payment.pathPayment ? { pathPayment: payment.pathPayment } : {}),
         },
         'Settled incoming Stellar payment atomically',
       );
