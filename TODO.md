@@ -145,11 +145,11 @@ For system architecture and design details, see [ARCHITECTURE.md](./ARCHITECTURE
 - [x] **Step 107**: Mount interactive Swagger UI at `GET /docs` and raw spec at `GET /openapi.json` in `src/server.ts`.
 - [x] **Step 108**: Export a ready-to-import Postman collection (`docs/stellar-invoice.postman_collection.json`).
 - [x] **Step 109**: Add an end-to-end Stellar Testnet walkthrough in `README.md` with sample `curl` requests and real Testnet transaction proof.
-- [ ] **Step 110**: Deploy a live Stellar Testnet API instance and configure the GitHub repository `homepage` URL.
+- [x] **Step 110**: Deploy a live Stellar Testnet API instance (`https://stellar-invoice-api.onrender.com/docs`) and configure the GitHub repository `homepage` URL.
 
 ### Stage 14: Contributor Readiness & Wave Issues (Steps 111–115)
-- [ ] **Step 111**: Run `scripts/publish-wave-issues.mjs --publish` to create standard GitHub labels (`good first issue`, `help wanted`, `drips-wave`, `stellar`, `soroban`, `security`, `complexity: low|medium|high`).
-- [ ] **Step 112**: Publish all 18 genuinely unimplemented Wave issues from `docs/wave-issues.json` to GitHub Issues (6 Trivial / 100 pts, 6 Medium / 150 pts, 6 High / 200 pts).
-- [ ] **Step 113**: Keep high-value Wave issues (HMAC webhook delivery worker, Soroban RPC driver, Soroban escrow contract, SEP-23 muxed accounts) open for external Wave contributors.
+- [x] **Step 111**: Run `scripts/publish-wave-issues.mjs --publish` to create standard GitHub labels (`good first issue`, `help wanted`, `drips-wave`, `stellar`, `soroban`, `security`, `complexity: low|medium|high`).
+- [x] **Step 112**: Publish all 18 genuinely unimplemented Wave issues from `docs/wave-issues.json` to GitHub Issues (6 Trivial / 100 pts, 6 Medium / 150 pts, 6 High / 200 pts).
+- [x] **Step 113**: Keep high-value Wave issues (HMAC webhook delivery worker, Soroban RPC driver, Soroban escrow contract, SEP-23 muxed accounts) open for external Wave contributors.
 - [x] **Step 114**: Add real PostgreSQL migration gate (`npx prisma validate` + `npx prisma migrate deploy`) in `.github/workflows/ci.yml` against the live Postgres 16 service container.
-- [ ] **Step 115**: Final pre-submission audit (green CI, live Testnet URL, active GitHub Issues, clean `README.md`) and submit for the next Wave.
+- [x] **Step 115**: Final pre-submission audit (green CI, live Testnet URL, active GitHub Issues, clean `README.md`) — ready for Wave submission!

@@ -3,9 +3,12 @@
 > **Non-custodial, open-source crypto invoicing and automated payment settlement backend for the Stellar network.**
 
 [![CI](https://github.com/stellar-invoice-generator/stellar-invoice-generator-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/stellar-invoice-generator/stellar-invoice-generator-backend/actions/workflows/ci.yml)
+[![Live Swagger Docs](https://img.shields.io/badge/Live_Testnet_Docs-Swagger_UI-85ea2d?logo=swagger)](https://stellar-invoice-api.onrender.com/docs)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Stellar](https://img.shields.io/badge/Stellar-Testnet%20%7C%20Public-informational)](https://stellar.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.4-blue)](https://www.typescriptlang.org)
+
+> **Live Stellar Testnet API:** https://stellar-invoice-api.onrender.com/docs (Interactive Swagger UI) | [Health Check](https://stellar-invoice-api.onrender.com/health) | [OpenAPI JSON](https://stellar-invoice-api.onrender.com/openapi.json)
 
 ---
 
